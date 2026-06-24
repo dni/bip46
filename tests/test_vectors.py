@@ -94,6 +94,71 @@ last_script_pubkey = (
 )
 last_address = "bc1qsqex3czzqzrn0n6rjayvhddygj0rz8df4fj2uwk9dkzdqkt9f7zs5c493u"
 
+# Testnet timelocked addresses derived from the same mnemonic.
+testnet_network = "testnet"
+
+# First testnet timelocked address = m/84'/1'/0'/2/0
+testnet_first_derived_private_key = (
+    "L5AJXrRp541h6Cs6Hp85xxQqxSc8nmTAAv2D5zjihjyEiJhSkHhP"
+)
+testnet_first_derived_public_key = (
+    "02d45176146a71dbe2623747898759c2dd1eaf5a6c6a7d9139ffed0a20e54bff22"
+)
+testnet_first_redeemscript = (
+    "0400e10b5eb1752102d45176146a71dbe2623747898759c2dd1eaf5a6c6a7d9139ffed0a20e54bff22ac"
+)
+testnet_first_script_pubkey = (
+    "0020f3ba38ff9004722d4623109360fa9c9a70818018e1df0405f9ffee36b2c235e9"
+)
+testnet_first_address = "tb1q7war3lusq3ez633rzzfkp75unfcgrqqcu80sgp0ellhrdvkzxh5srftzav"
+
+# Second testnet timelocked address = m/84'/1'/0'/2/1
+testnet_second_derived_private_key = (
+    "KwFfr856iTXxSf8fuT3qPXupvTJ69f2dJnWgk8htERKncTz61Upe"
+)
+testnet_second_derived_public_key = (
+    "025194c4eb35cb4a71632be8ccb57bd4d68195fe86e35cbd6258dae17d44fecdd0"
+)
+testnet_second_redeemscript = (
+    "0480bf345eb17521025194c4eb35cb4a71632be8ccb57bd4d68195fe86e35cbd6258dae17d44fecdd0ac"
+)
+testnet_second_script_pubkey = (
+    "00201fcae35b963179e28ffb8d273f1c37f1ed03553ca402a678cdbe40bd466f5f6b"
+)
+testnet_second_address = (
+    "tb1qrl9wxkukx9u79rlm35nn78ph78ksx4fu5sp2v7xdheqt63n0ta4spml5ux"
+)
+
+# Testnet timelocked address after the year 2038 = m/84'/1'/0'/2/240
+testnet_third_derived_private_key = (
+    "L4u8WHpSZQannZVpsfLw3BH2P4MgMSBWw6rL9kAH9YLCvow72hjQ"
+)
+testnet_third_derived_public_key = (
+    "020bb71ecf99ab2289d16dc0b8b1cb4c51699db38a215bbb212d1a2b30d07b8806"
+)
+testnet_third_redeemscript = (
+    "05807eaa8300b17521020bb71ecf99ab2289d16dc0b8b1cb4c51699db38a215bbb212d1a2b30d07b8806ac"
+)
+testnet_third_script_pubkey = (
+    "00209db8264658b60cd299b364331d195bd13f8457a04776a436ab5e8e5b56a95eb2"
+)
+testnet_third_address = "tb1qnkuzv3jckcxd9xdnvse36x2m6ylcg4aqgam2gd4tt689k44ft6eq526xlk"
+
+# Last testnet timelocked address = m/84'/1'/0'/2/959
+testnet_last_derived_private_key = (
+    "L3dACHrvpfEYjXasyUycosvxDvdYoMJ6TmR5cxQfRnKgK65psMZj"
+)
+testnet_last_derived_public_key = (
+    "02c35b1edae1fea52a619f69a8a7daf4172937fac18bd889c79591b034e6d60547"
+)
+testnet_last_redeemscript = (
+    "0580785df400b1752102c35b1edae1fea52a619f69a8a7daf4172937fac18bd889c79591b034e6d60547ac"
+)
+testnet_last_script_pubkey = (
+    "0020d0ff8b4c2bd82e9ab94f2a8eb08b413549e7974f413816bd45c7986f59b272de"
+)
+testnet_last_address = "tb1q6rlcknptmqhf4w20928tpz6px4y70960gyupd029c7vx7kdjwt0qcressz"
+
 # Test certificate and endpoint signing using the first
 # timelocked address = m/84'/0'/0'/2/0 (see above)
 # first_bond_private_key = "L2tQBEdhC48YLeEWNg3e4msk94iKfyVa9hdfzRwUERabZ53TfH3d"
