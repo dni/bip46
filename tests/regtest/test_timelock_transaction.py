@@ -30,7 +30,8 @@ MNEMONIC = (
     " abandon abandon abandon abandon abandon about"
 )
 # lock date in the past — regtest MTP (current system time) exceeds this
-LOCK_DATE = datetime(2020, 1, 1, tzinfo=UTC)
+# index 1 (2020-02-01) — distinct from the certificate test (index 0)
+LOCK_DATE = datetime(2020, 2, 1, tzinfo=UTC)
 
 
 def _get(path: str) -> dict | list:

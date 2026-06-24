@@ -172,3 +172,23 @@ assert utxos, "no unspent output found for timelock address"
 total_sats = sum(u["value"] for u in utxos)
 print(f"bond value: {total_sats} sats")
 ```
+
+## Development
+
+```bash
+uv sync
+make test      # unit tests
+make ruff
+make mypy
+```
+
+### Regtest integration tests
+
+Requires Docker.
+
+```bash
+bash docker/regtest/start-regtest.sh
+ELECTRS=http://localhost:3002 uv run pytest tests/regtest/ -v
+```
+
+The regtest stack runs Bitcoin Core and electrs locally. `start-regtest.sh` creates a wallet and mines 150 blocks so the node has spendable funds.
