@@ -89,7 +89,7 @@ def create_redeem_transaction(
     """
     sequence = 0xFFFFFFFD
     locktime = int(lock_date.timestamp())
-    txid = bytes.fromhex(prevtxid)
+    txid = bytes.fromhex(prevtxid)[::-1]
     out_scriptpubkey = _scriptpubkey(address)
     out_value = value - fee_sats_vbyte * TX_VSIZE
 
