@@ -41,7 +41,7 @@ def _assert_script(lock_date: datetime, expected: Expected):
     redeem_pub_key = hdkey_to_pubkey(redeem_child)
 
     assert expected.derived_public_key == redeem_pub_key.hex()
-    assert expected.derived_private_key == str(redeem_child.key)
+    assert expected.derived_private_key == redeem_child.wif
 
     redeem_script = create_redeemscript(lock_date, redeem_pub_key)
     assert expected.redeem_script == redeem_script.hex()
