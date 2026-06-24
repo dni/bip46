@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import test_vectors as data
 
@@ -54,7 +54,7 @@ class TestCreateTimelockAddress:
     """Test vectors for creating timelock addresses"""
 
     def test_create_first_timelock_address(self):
-        lock_date = datetime(2020, 1, 1, tzinfo=timezone.utc)
+        lock_date = datetime(2020, 1, 1, tzinfo=UTC)
         expected = Expected(
             network=data.network,
             path="m/84'/0'/0'/2/0",
@@ -68,7 +68,7 @@ class TestCreateTimelockAddress:
         _assert_script(lock_date, expected)
 
     def test_create_second_timelock_address(self):
-        lock_date = datetime(2020, 2, 1, tzinfo=timezone.utc)
+        lock_date = datetime(2020, 2, 1, tzinfo=UTC)
         expected = Expected(
             network=data.network,
             path="m/84'/0'/0'/2/1",
@@ -82,7 +82,7 @@ class TestCreateTimelockAddress:
         _assert_script(lock_date, expected)
 
     def test_create_third_timelock_address(self):
-        lock_date = datetime(2040, 1, 1, tzinfo=timezone.utc)
+        lock_date = datetime(2040, 1, 1, tzinfo=UTC)
         expected = Expected(
             network=data.network,
             path="m/84'/0'/0'/2/240",
@@ -96,7 +96,7 @@ class TestCreateTimelockAddress:
         _assert_script(lock_date, expected)
 
     def test_create_last_timelock_address(self):
-        lock_date = datetime(2099, 12, 1, tzinfo=timezone.utc)
+        lock_date = datetime(2099, 12, 1, tzinfo=UTC)
         expected = Expected(
             network=data.network,
             path="m/84'/0'/0'/2/959",

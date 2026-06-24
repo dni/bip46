@@ -50,30 +50,25 @@ def create_redeem_transaction(
 
 
 __all__ = [
-    # exceptions
     "Bip46Bech32Error",
     "Bip46IndexError",
     "Bip46PathError",
     "Bip46RecoverPubkeyError",
     "Bip46TimeError",
-    # certificate
     "create_certificate_message",
-    "recover_from_signature_and_message",
-    "sign_certificate_message",
-    # hdkey
+    "create_redeemscript",
+    "hdkey_derive",
+    "hdkey_from_mnemonic",
+    "hdkey_from_seed",
     "hdkey_scan",
     "hdkey_scan_all",
-    "hdkey_derive",
     "hdkey_to_pubkey",
-    "hdkey_from_seed",
-    "hdkey_from_mnemonic",
-    # derivation
     "index_to_lockdate",
     "lockdate_to_derivation_path",
     "lockdate_to_index",
     "lockindex_to_derivation_path",
-    # script
-    "create_redeemscript",
-    "redeemscript_pubkey",
+    "recover_from_signature_and_message",
     "redeemscript_address",
+    "redeemscript_pubkey",
+    "sign_certificate_message",
 ]

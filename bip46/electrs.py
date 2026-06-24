@@ -1,4 +1,3 @@
-from typing import Optional
 
 import httpx
 
@@ -24,14 +23,14 @@ def get_txs_from_address(address: str, electrs_server: str = ELECTRS_SERVER) -> 
     return request(url)
 
 
-def get_vout_from_tx(tx: dict, address: str) -> Optional[tuple[str, int, int]]:
+def get_vout_from_tx(tx: dict, address: str) -> tuple[str, int, int] | None:
     for i, out in enumerate(tx["vout"]):
         if out["scriptpubkey_address"] == address:
             return tx["txid"], i, out["value"]
     return None
 
 
-def get_vout_from_txs(txs: dict, address: str) -> Optional[tuple[str, int, int]]:
+def get_vout_from_txs(txs: dict, address: str) -> tuple[str, int, int] | None:
     for tx in txs:
         vout = get_vout_from_tx(tx, address)
         if vout:

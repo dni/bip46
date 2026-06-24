@@ -1,18 +1,20 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
 from bip46 import (
     Bip46IndexError,
     Bip46TimeError,
+    hdkey_scan_all,
     index_to_lockdate,
     lockdate_to_derivation_path,
 )
+from bip46.consts import MAX_INDEX
 
 valid_dates = [
-    (0, datetime(2020, 1, 1, tzinfo=timezone.utc)),
-    (959, datetime(2099, 12, 1, tzinfo=timezone.utc)),
-    (240, datetime(2040, 1, 1, tzinfo=timezone.utc)),
+    (0, datetime(2020, 1, 1, tzinfo=UTC)),
+    (959, datetime(2099, 12, 1, tzinfo=UTC)),
+    (240, datetime(2040, 1, 1, tzinfo=UTC)),
 ]
 
 
@@ -21,9 +23,9 @@ class TestTimelockDerivation:
     @pytest.mark.parametrize(
         "lock_date",
         [
-            datetime(2019, 12, 1, tzinfo=timezone.utc),
-            datetime(2100, 1, 1, tzinfo=timezone.utc),
-            datetime(1970, 1, 1, tzinfo=timezone.utc),
+            datetime(2019, 12, 1, tzinfo=UTC),
+            datetime(2100, 1, 1, tzinfo=UTC),
+            datetime(1970, 1, 1, tzinfo=UTC),
         ],
     )
     def test_date_out_of_range(self, lock_date):
@@ -58,3 +60,19 @@ class TestTimelockIndexToDate:
     @pytest.mark.parametrize("index, lock_date", valid_dates)
     def test_index_to_date(self, index, lock_date):
         assert index_to_lockdate(index) == lock_date
+
+
+def test_hdkey_scan_all_includes_last_index(monkeypatch):
+    scanned_indexes = []
+
+    def mock_hdkey_scan(index, hdkey, network):
+        scanned_indexes.append(index)
+        return []
+
+    monkeypatch.setattr("bip46.hdkey.hdkey_scan", mock_hdkey_scan)
+
+    hdkey_scan_all(hdkey=None)
+
+    assert scanned_indexes[0] == 0
+    assert scanned_indexes[-1] == MAX_INDEX
+    assert len(scanned_indexes) == MAX_INDEX + 1

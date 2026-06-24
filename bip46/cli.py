@@ -3,7 +3,7 @@
 
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import click
 from embit.bip32 import HDKey
@@ -81,7 +81,7 @@ def create_timelock(year: int, month: int, network: str):
     create a timelock address
     """
     key = _check_private_key(network)
-    lock_date = datetime(year, month, 1, tzinfo=timezone.utc)
+    lock_date = datetime(year, month, 1, tzinfo=UTC)
     lock_path = lockdate_to_derivation_path(lock_date, network)
     redeem_child = hdkey_derive(key, lock_path)
     redeem_pub_key = hdkey_to_pubkey(redeem_child)
@@ -103,7 +103,7 @@ def get_derivation_path(year: int, month: int, network: str):
     """
     create a timelock address
     """
-    lock_date = datetime(year, month, 1, tzinfo=timezone.utc)
+    lock_date = datetime(year, month, 1, tzinfo=UTC)
     lock_path = lockdate_to_derivation_path(lock_date, network)
     print(lock_path)
 

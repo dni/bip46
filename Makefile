@@ -1,19 +1,19 @@
 all: ruff mypy test
 format: ruff
 lint: ruff mypy
-check: checkblack checkruff
+check: checkruff mypy test
 
 install:
-	poetry install --all-extras
+	uv sync
 
 ruff:
-	poetry run ruff check . --fix
+	uv run ruff check . --fix
 
 checkruff:
-	poetry run ruff check .
+	uv run ruff check .
 
 mypy:
-	poetry run mypy .
+	uv run mypy .
 
 test:
-	poetry run pytest tests
+	uv run pytest tests

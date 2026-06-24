@@ -43,7 +43,7 @@ def hdkey_scan_all(hdkey: HDKey, network: str = DEFAULT_NETWORK) -> list[Bond]:
     Scan a path for all possible keys timelocks
     """
     bonds = []
-    for i in range(MAX_INDEX):
+    for i in range(MAX_INDEX + 1):
         bonds.extend(hdkey_scan(i, hdkey, network))
     return bonds
 
