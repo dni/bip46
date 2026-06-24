@@ -1,5 +1,7 @@
 # BIP46 - Address Scheme for Timelocked Fidelity Bonds
 
+[![PyPI](https://img.shields.io/pypi/v/bip46)](https://pypi.org/project/bip46/)
+
 Python implementation of BIP46: Address Scheme for Timelocked Fidelity Bonds.
 
 ## Example
