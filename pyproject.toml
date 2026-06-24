@@ -7,17 +7,15 @@ authors = [
 ]
 license = "MIT"
 readme = "README.md"
-
-[project.urls]
-Repository = "https://github.com/dni/bip46"
 requires-python = ">=3.12"
 dependencies = [
   "bech32>=1.2.0,<2.0.0",
+  "bip32>=5.0.0",
   "click>=8.1.7,<9.0.0",
-  "embit>=0.8.0,<0.9.0",
-  "httpx>=0.27.2,<1.0.0",
-  "secp256k1>=0.14.0,<0.15.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/dni/bip46"
 
 [project.scripts]
 bip46 = "bip46.cli:main"
@@ -63,7 +61,6 @@ target-version = "py312"
 
 [[tool.mypy.overrides]]
 module = [
-  "embit.*",
-  "secp256k1.*",
+  "bip32.*",
 ]
 ignore_missing_imports = "True"

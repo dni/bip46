@@ -6,7 +6,6 @@ import sys
 from datetime import UTC, datetime
 
 import click
-from embit.bip32 import HDKey
 
 from bip46 import (
     create_redeemscript,
@@ -14,8 +13,6 @@ from bip46 import (
     hdkey_from_mnemonic,
     hdkey_from_seed,
     hdkey_from_xpub,
-    hdkey_scan,
-    hdkey_scan_all,
     hdkey_to_pubkey,
     index_to_lockdate,
     lockdate_to_derivation_path,
@@ -23,6 +20,7 @@ from bip46 import (
     redeemscript_pubkey,
 )
 from bip46.consts import DEFAULT_NETWORK
+from bip46.hdkey import HDKey
 
 # disable tracebacks on exceptions
 sys.tracebacklimit = 0
@@ -46,33 +44,6 @@ def command_group():
     Python CLI for bip46 timelocks\n
     set `SEED` or `MNEMONIC` environment variable to set the seed
     """
-
-
-@click.command()
-@click.argument("network", type=str, default=DEFAULT_NETWORK)
-def scan_all(network: str):
-    """
-    scan for all timelocks
-    """
-    key = _check_hdkey(network)
-    bonds = hdkey_scan_all(key, network)
-    print(f"Found {len(bonds)} timelocked bonds:")
-    for bond in bonds:
-        print(bond.index, bond.txid, bond.address)
-
-
-@click.command()
-@click.argument("index", type=int)
-@click.argument("network", type=str, default=DEFAULT_NETWORK)
-def scan(index: int, network: str):
-    """
-    scan for a timelock at a specific index
-    """
-    key = _check_hdkey(network)
-    bonds = hdkey_scan(index, key, network)
-    print(f"Found {len(bonds)} timelocked bonds")
-    for bond in bonds:
-        print(bond.index, bond.txid, bond.address)
 
 
 @click.command()
@@ -124,8 +95,6 @@ def get_lockdate(index: int):
 def main():
     """main function"""
     command_group.add_command(create_timelock)
-    command_group.add_command(scan)
-    command_group.add_command(scan_all)
     command_group.add_command(get_derivation_path)
     command_group.add_command(get_lockdate)
     command_group()

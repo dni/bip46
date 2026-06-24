@@ -1,5 +1,3 @@
-ELECTRS_SERVER = "https://testnet-electrs.b1tco1n.org"
-MAX_INDEX = 959
 DEFAULT_NETWORK = "testnet"
 NETWORKS = {
     "mainnet": {

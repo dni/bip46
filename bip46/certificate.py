@@ -1,7 +1,7 @@
 from base64 import b64decode
 from hashlib import sha256
 
-from secp256k1 import PrivateKey, PublicKey
+from coincurve import PrivateKey, PublicKey
 
 from .exceptions import Bip46RecoverPubkeyError
 
@@ -26,11 +26,9 @@ def prepare_certificate_message(message: str) -> bytes:
 def sign_certificate_message(private_key: bytes, message: str) -> bytes:
     """Sign a certificate message for a BIP46 timelock"""
     message_hash = prepare_certificate_message(message)
-    key = PrivateKey(private_key)
-    raw_sig = key.ecdsa_sign_recoverable(message_hash, raw=True)
-    sig, recid = key.ecdsa_recoverable_serialize(raw_sig)
-    # 31 for p2pkh_address
-    return bytes([recid + 31]) + sig
+    raw = PrivateKey(private_key).sign_recoverable(message_hash, hasher=None)
+    # coincurve format: [r(32)+s(32)+recid(1)]; Bitcoin format: [recid+31][r+s]
+    return bytes([raw[64] + 31]) + raw[:64]
 
 
 def convert_recoverable_message_signature(sig_base64: str) -> tuple[bytes, int, bool]:
@@ -62,8 +60,27 @@ def convert_recoverable_message_signature(sig_base64: str) -> tuple[bytes, int, 
 def recover_from_signature_and_message(sig_base64: str, message: str) -> bytes:
     """Recover a pubkey from signature and message"""
     message_hash = prepare_certificate_message(message)
-    sig, recid, _ = convert_recoverable_message_signature(sig_base64)
-    empty = PublicKey()
-    sig = empty.ecdsa_recoverable_deserialize(sig, recid)
-    pubkey = empty.ecdsa_recover(message_hash, sig, raw=True)
-    return PublicKey(pubkey).serialize()
+    compact, recid, _ = convert_recoverable_message_signature(sig_base64)
+    # coincurve expects [r(32)+s(32)+recid(1)]
+    recoverable = compact + bytes([recid])
+    pubkey = PublicKey.from_signature_and_message(
+        recoverable, message_hash, hasher=None
+    )
+    return pubkey.format(compressed=True)
+
+
+def verify_certificate(
+    sig_base64: str,
+    cert_pubkey: str,
+    timelock_pubkey: bytes,
+    message: str = "fidelity-bond-cert",
+    expiry: int = 375,
+) -> bool:
+    """Verify a fidelity bond certificate.
+
+    Reconstructs the certificate message from cert_pubkey and expiry, recovers
+    the signing pubkey from sig_base64, and checks it matches timelock_pubkey.
+    """
+    certificate_message = create_certificate_message(cert_pubkey, message, expiry)
+    recovered = recover_from_signature_and_message(sig_base64, certificate_message)
+    return recovered == timelock_pubkey

@@ -1,92 +1,87 @@
+import hashlib
 from dataclasses import dataclass
 
-from embit.bip32 import HDKey
-from embit.bip39 import mnemonic_to_seed
+from bip32 import BIP32
 
-from .consts import DEFAULT_NETWORK, MAX_INDEX, NETWORKS
-from .derivation import index_to_lockdate, lockindex_to_derivation_path
-from .electrs import get_txs_from_address
+from .consts import DEFAULT_NETWORK
 from .exceptions import Bip46PathError
-from .script import create_redeemscript, redeemscript_address, redeemscript_pubkey
+
+_B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def _b58encode(b: bytes) -> str:
+    n = int.from_bytes(b, "big")
+    s = ""
+    while n:
+        n, r = divmod(n, 58)
+        s = _B58[r] + s
+    return "1" * (len(b) - len(b.lstrip(b"\x00"))) + s
+
+
+def _mnemonic_to_seed(mnemonic: str, passphrase: str = "") -> bytes:
+    return hashlib.pbkdf2_hmac(
+        "sha512",
+        mnemonic.encode("utf-8"),
+        ("mnemonic" + passphrase).encode("utf-8"),
+        2048,
+    )
+
+
+def _bip32_network(network: str) -> str:
+    return "main" if network == "mainnet" else "test"
 
 
 @dataclass
-class Bond:
-    index: int
-    address: str
-    txid: str
-    hdkey: HDKey
+class HDKey:
+    _bip32: BIP32
 
+    @property
+    def is_private(self) -> bool:
+        return self._bip32.privkey is not None
 
-def hdkey_scan(index: int, hdkey: HDKey, network: str = DEFAULT_NETWORK) -> list[Bond]:
-    """
-    Scan a path for all possible keys timelocks
-    """
-    bonds = []
-    path = lockindex_to_derivation_path(index, network)
-    hdkey_i = hdkey.derive(path)
-    pubkey = hdkey_to_pubkey(hdkey_i)
-    lock_date = index_to_lockdate(index)
-    redeemscript = create_redeemscript(lock_date, pubkey)
-    address = redeemscript_address(redeemscript_pubkey(redeemscript), network)
-    print(f"({index}/{MAX_INDEX}) Scanning timelocks for address {address}")
-    txs = get_txs_from_address(address)
-    if len(txs) > 0:
-        print(f"Found {len(txs)} timelocks for index {index} !!!")
-        for tx in txs:
-            bonds.append(Bond(index, address, tx.get("txid"), hdkey_i))
-    return bonds
+    @property
+    def depth(self) -> int:
+        return self._bip32.depth
 
+    @property
+    def secret(self) -> bytes:
+        return self._bip32.get_privkey_from_path("m")
 
-def hdkey_scan_all(hdkey: HDKey, network: str = DEFAULT_NETWORK) -> list[Bond]:
-    """
-    Scan a path for all possible keys timelocks
-    """
-    bonds = []
-    for i in range(MAX_INDEX + 1):
-        bonds.extend(hdkey_scan(i, hdkey, network))
-    return bonds
+    @property
+    def wif(self) -> str:
+        payload = b"\x80" + self.secret + b"\x01"  # compressed, mainnet version byte
+        checksum = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+        return _b58encode(payload + checksum)
 
 
 def hdkey_from_seed(seed: bytes, network: str = DEFAULT_NETWORK) -> HDKey:
-    """Create a HDKey from a seed"""
-    version = NETWORKS[network]["xprv"]
-    master = HDKey.from_seed(seed, version=version)
-    return master
+    return HDKey(BIP32.from_seed(seed, network=_bip32_network(network)))
 
 
 def hdkey_from_mnemonic(mnemonic: str, network: str = DEFAULT_NETWORK) -> HDKey:
-    """Create a HDKey from a mnemonic"""
-    seed = mnemonic_to_seed(mnemonic)
-    return hdkey_from_seed(seed, network)
+    return hdkey_from_seed(_mnemonic_to_seed(mnemonic), network)
 
 
 def hdkey_from_xpub(xpub: str) -> HDKey:
-    """Create a public HDKey from an account-level xpub."""
-    hdkey = HDKey.from_base58(xpub)
+    hdkey = HDKey(BIP32.from_xpub(xpub))
     if hdkey.is_private:
         raise Bip46PathError("Expected a public extended key")
     return hdkey
 
 
 def hdkey_derive(hdkey: HDKey, path: str) -> HDKey:
-    """
-    Derive a child key from a hdkey
-    Path should be in the form of m/x/y/z where x' means hardened
-    first child path for mainnet is m/84'/0'/0'/2/0
-    """
     if not path.startswith("m"):
         raise Bip46PathError(f"Invalid Path, should start with `m`: {path}")
     if not path.endswith(f"/2/{path.split('/')[-1]}"):
         raise Bip46PathError(f"Invalid Path, should end with `/2/x`: {path}")
     if not hdkey.is_private:
         path = _account_xpub_path(hdkey, path)
-    return hdkey.derive(path)
+        return HDKey(BIP32.from_xpub(hdkey._bip32.get_xpub_from_path(path)))
+    return HDKey(BIP32.from_xpriv(hdkey._bip32.get_xpriv_from_path(path)))
 
 
 def hdkey_to_pubkey(hdkey: HDKey) -> bytes:
-    """Get the pubkey from an HDKey"""
-    return hdkey.get_public_key().sec()
+    return hdkey._bip32.get_pubkey_from_path("m")
 
 
 def _account_xpub_path(hdkey: HDKey, path: str) -> str:
@@ -94,7 +89,6 @@ def _account_xpub_path(hdkey: HDKey, path: str) -> str:
         raise Bip46PathError(
             "Public derivation requires an account-level xpub for m/84'/coin'/0'"
         )
-
     parts = path.split("/")
     if len(parts) == 6 and all(part.endswith("'") for part in parts[1:4]):
         return "m/" + "/".join(parts[4:])
