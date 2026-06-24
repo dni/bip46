@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from bip46 import (
     create_redeemscript,
@@ -10,18 +10,20 @@ from bip46 import (
     redeemscript_pubkey,
 )
 
-lock_date = datetime(2042, 6, 1)
-lock_path = lockdate_to_derivation_path(lock_date)
+network = "testnet"
+lock_date = datetime(2042, 6, 1, tzinfo=UTC)
+lock_path = lockdate_to_derivation_path(lock_date, network=network)
 
 hdkey = hdkey_from_mnemonic(
     "abandon abandon abandon abandon abandon abandon"
-    " abandon abandon abandon abandon abandon about"
+    " abandon abandon abandon abandon abandon about",
+    network=network,
 )
 redeem_key = hdkey_derive(hdkey, lock_path)
 redeem_pub_key = hdkey_to_pubkey(redeem_key)
 redeem_script = create_redeemscript(lock_date, redeem_pub_key)
 script_pubkey = redeemscript_pubkey(redeem_script)
-script_address = redeemscript_address(script_pubkey)
+script_address = redeemscript_address(script_pubkey, network=network)
 
 print(f"lock date: {lock_date}")
 print(f"lock path: {lock_path}")

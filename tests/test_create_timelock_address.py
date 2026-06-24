@@ -1,12 +1,15 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+import pytest
 import test_vectors as data
 
 from bip46 import (
+    Bip46PathError,
     create_redeemscript,
     hdkey_derive,
     hdkey_from_mnemonic,
+    hdkey_from_xpub,
     hdkey_to_pubkey,
     lockdate_to_derivation_path,
     redeemscript_address,
@@ -108,3 +111,33 @@ class TestCreateTimelockAddress:
             redeem_script=data.last_redeemscript,
         )
         _assert_script(lock_date, expected)
+
+    def test_create_first_timelock_address_from_account_xpub(self):
+        account_xpub = (
+            "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3X"
+            "yuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V"
+        )
+        lock_date = datetime(2020, 1, 1, tzinfo=UTC)
+        lock_path = lockdate_to_derivation_path(lock_date, network=data.network)
+
+        account_key = hdkey_from_xpub(account_xpub)
+        redeem_child = hdkey_derive(account_key, lock_path)
+        redeem_pub_key = hdkey_to_pubkey(redeem_child)
+
+        assert data.first_derived_public_key == redeem_pub_key.hex()
+
+        redeem_script = create_redeemscript(lock_date, redeem_pub_key)
+        assert data.first_redeemscript == redeem_script.hex()
+
+        pubkey = redeemscript_pubkey(redeem_script)
+        assert data.first_script_pubkey == pubkey.hex()
+        assert data.first_address == redeemscript_address(pubkey, network=data.network)
+
+    def test_master_xpub_cannot_derive_hardened_bip46_path(self):
+        lock_date = datetime(2020, 1, 1, tzinfo=UTC)
+        lock_path = lockdate_to_derivation_path(lock_date, network=data.network)
+
+        master_key = hdkey_from_xpub(data.rootpub)
+
+        with pytest.raises(Bip46PathError):
+            hdkey_derive(master_key, lock_path)

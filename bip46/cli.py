@@ -13,6 +13,7 @@ from bip46 import (
     hdkey_derive,
     hdkey_from_mnemonic,
     hdkey_from_seed,
+    hdkey_from_xpub,
     hdkey_scan,
     hdkey_scan_all,
     hdkey_to_pubkey,
@@ -26,15 +27,17 @@ from bip46.consts import DEFAULT_NETWORK
 # disable tracebacks on exceptions
 sys.tracebacklimit = 0
 
-def _check_private_key(network: str) -> HDKey:
+def _check_hdkey(network: str) -> HDKey:
     """check if the environment is set"""
+    if "XPUB" in os.environ:
+        return hdkey_from_xpub(os.environ["XPUB"])
     if "SEED" in os.environ:
         return hdkey_from_seed(os.environ["SEED"].encode(), network)
-    elif "MNEMONIC" in os.environ:
+    if "MNEMONIC" in os.environ:
         return hdkey_from_mnemonic(os.environ["MNEMONIC"], network)
-    else:
-        click.echo("please set `SEED` or `MNEMONIC` environment variable")
-        sys.exit(1)
+
+    click.echo("please set `XPUB`, `SEED` or `MNEMONIC` environment variable")
+    sys.exit(1)
 
 
 @click.group()
@@ -51,7 +54,7 @@ def scan_all(network: str):
     """
     scan for all timelocks
     """
-    key = _check_private_key(network)
+    key = _check_hdkey(network)
     bonds = hdkey_scan_all(key, network)
     print(f"Found {len(bonds)} timelocked bonds:")
     for bond in bonds:
@@ -65,7 +68,7 @@ def scan(index: int, network: str):
     """
     scan for a timelock at a specific index
     """
-    key = _check_private_key(network)
+    key = _check_hdkey(network)
     bonds = hdkey_scan(index, key, network)
     print(f"Found {len(bonds)} timelocked bonds")
     for bond in bonds:
@@ -80,7 +83,7 @@ def create_timelock(year: int, month: int, network: str):
     """
     create a timelock address
     """
-    key = _check_private_key(network)
+    key = _check_hdkey(network)
     lock_date = datetime(year, month, 1, tzinfo=UTC)
     lock_path = lockdate_to_derivation_path(lock_date, network)
     redeem_child = hdkey_derive(key, lock_path)

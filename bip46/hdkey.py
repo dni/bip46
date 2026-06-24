@@ -61,6 +61,14 @@ def hdkey_from_mnemonic(mnemonic: str, network: str = DEFAULT_NETWORK) -> HDKey:
     return hdkey_from_seed(seed, network)
 
 
+def hdkey_from_xpub(xpub: str) -> HDKey:
+    """Create a public HDKey from an account-level xpub."""
+    hdkey = HDKey.from_base58(xpub)
+    if hdkey.is_private:
+        raise Bip46PathError("Expected a public extended key")
+    return hdkey
+
+
 def hdkey_derive(hdkey: HDKey, path: str) -> HDKey:
     """
     Derive a child key from a hdkey
@@ -71,9 +79,28 @@ def hdkey_derive(hdkey: HDKey, path: str) -> HDKey:
         raise Bip46PathError(f"Invalid Path, should start with `m`: {path}")
     if not path.endswith(f"/2/{path.split('/')[-1]}"):
         raise Bip46PathError(f"Invalid Path, should end with `/2/x`: {path}")
+    if not hdkey.is_private:
+        path = _account_xpub_path(hdkey, path)
     return hdkey.derive(path)
 
 
 def hdkey_to_pubkey(hdkey: HDKey) -> bytes:
     """Get the pubkey from an HDKey"""
     return hdkey.get_public_key().sec()
+
+
+def _account_xpub_path(hdkey: HDKey, path: str) -> str:
+    if hdkey.depth != 3:
+        raise Bip46PathError(
+            "Public derivation requires an account-level xpub for m/84'/coin'/0'"
+        )
+
+    parts = path.split("/")
+    if len(parts) == 6 and all(part.endswith("'") for part in parts[1:4]):
+        return "m/" + "/".join(parts[4:])
+    if len(parts) == 3:
+        return path
+    raise Bip46PathError(
+        "Public derivation requires an account-level xpub for m/84'/coin'/0' "
+        "and a BIP46 path ending in /2/index"
+    )
