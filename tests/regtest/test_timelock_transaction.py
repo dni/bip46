@@ -9,6 +9,7 @@ import time
 from datetime import UTC, datetime
 
 import httpx
+import pytest
 
 from bip46 import (
     create_redeem_transaction,
@@ -86,3 +87,39 @@ def test_fund_and_spend_timelock():
 
     dest_utxos = _wait_for_utxo(dest)
     assert dest_utxos[0]["value"] > 0
+
+
+def test_wrong_key_cannot_spend():
+    # use a different lock index so we get a fresh, unspent UTXO
+    lock_date = datetime(2020, 3, 1, tzinfo=UTC)
+    hdkey = hdkey_from_mnemonic(MNEMONIC, NETWORK)
+    path = lockdate_to_derivation_path(lock_date, NETWORK)
+    child = hdkey_derive(hdkey, path)
+    pubkey = hdkey_to_pubkey(child)
+    redeemscript = create_redeemscript(lock_date, pubkey)
+    address = redeemscript_address(redeemscript_pubkey(redeemscript), network=NETWORK)
+
+    fund_address(address, 100_000)
+    mine_blocks(1)
+
+    utxos = _wait_for_utxo(address)
+    utxo = utxos[0]
+
+    # derive a completely different child key (wrong index)
+    wrong_path = lockdate_to_derivation_path(datetime(2020, 4, 1, tzinfo=UTC), NETWORK)
+    wrong_child = hdkey_derive(hdkey, wrong_path)
+
+    dest = get_new_address()
+    raw_tx = create_redeem_transaction(
+        prevtxid=utxo["txid"],
+        vout=utxo["vout"],
+        value=utxo["value"],
+        redeemscript=redeemscript,
+        lock_date=lock_date,
+        hdkey=wrong_child,
+        address=dest,
+        fee_sats_vbyte=10,
+    )
+
+    with pytest.raises(httpx.HTTPStatusError):
+        _post("/tx", raw_tx.encode())

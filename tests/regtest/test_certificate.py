@@ -67,10 +67,14 @@ def test_certificate_with_onchain_bond():
     assert verify_certificate(sig_b64, CERT_PUBKEY, timelock_pubkey)
 
     # 2. a different cert pubkey must not verify
-    wrong_pubkey = "02" + "ab" * 32
-    assert not verify_certificate(sig_b64, wrong_pubkey, timelock_pubkey)
+    wrong_cert_pubkey = "02" + "ab" * 32
+    assert not verify_certificate(sig_b64, wrong_cert_pubkey, timelock_pubkey)
 
-    # 3. confirm the bond address actually holds funds on-chain
+    # 3. correct cert pubkey but wrong timelock pubkey must not verify
+    wrong_timelock_pubkey = bytes(33)
+    assert not verify_certificate(sig_b64, CERT_PUBKEY, wrong_timelock_pubkey)
+
+    # 4. confirm the bond address actually holds funds on-chain
     utxos = _wait_for_utxo(address)
     total = sum(u["value"] for u in utxos)
     assert total >= 200_000

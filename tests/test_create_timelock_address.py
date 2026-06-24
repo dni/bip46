@@ -172,6 +172,66 @@ class TestCreateTimelockAddress:
     def test_create_testnet_timelock_addresses(self, lock_date, expected):
         _assert_script(lock_date, expected)
 
+    @pytest.mark.parametrize(
+        "lock_date, expected",
+        [
+            (
+                datetime(2020, 1, 1, tzinfo=UTC),
+                Expected(
+                    network=data.regtest_network,
+                    path="m/84'/1'/0'/2/0",
+                    unix_locktime=data.first_unix_locktime,
+                    derived_public_key=data.regtest_first_derived_public_key,
+                    derived_private_key=data.regtest_first_derived_private_key,
+                    script_pubkey=data.regtest_first_script_pubkey,
+                    address=data.regtest_first_address,
+                    redeem_script=data.regtest_first_redeemscript,
+                ),
+            ),
+            (
+                datetime(2020, 2, 1, tzinfo=UTC),
+                Expected(
+                    network=data.regtest_network,
+                    path="m/84'/1'/0'/2/1",
+                    unix_locktime=data.second_unix_locktime,
+                    derived_public_key=data.regtest_second_derived_public_key,
+                    derived_private_key=data.regtest_second_derived_private_key,
+                    script_pubkey=data.regtest_second_script_pubkey,
+                    address=data.regtest_second_address,
+                    redeem_script=data.regtest_second_redeemscript,
+                ),
+            ),
+            (
+                datetime(2040, 1, 1, tzinfo=UTC),
+                Expected(
+                    network=data.regtest_network,
+                    path="m/84'/1'/0'/2/240",
+                    unix_locktime=data.third_unix_locktime,
+                    derived_public_key=data.regtest_third_derived_public_key,
+                    derived_private_key=data.regtest_third_derived_private_key,
+                    script_pubkey=data.regtest_third_script_pubkey,
+                    address=data.regtest_third_address,
+                    redeem_script=data.regtest_third_redeemscript,
+                ),
+            ),
+            (
+                datetime(2099, 12, 1, tzinfo=UTC),
+                Expected(
+                    network=data.regtest_network,
+                    path="m/84'/1'/0'/2/959",
+                    unix_locktime=data.last_unix_locktime,
+                    derived_public_key=data.regtest_last_derived_public_key,
+                    derived_private_key=data.regtest_last_derived_private_key,
+                    script_pubkey=data.regtest_last_script_pubkey,
+                    address=data.regtest_last_address,
+                    redeem_script=data.regtest_last_redeemscript,
+                ),
+            ),
+        ],
+    )
+    def test_create_regtest_timelock_addresses(self, lock_date, expected):
+        _assert_script(lock_date, expected)
+
     def test_create_first_timelock_address_from_account_xpub(self):
         account_xpub = (
             "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3X"

@@ -159,6 +159,47 @@ testnet_last_script_pubkey = (
 )
 testnet_last_address = "tb1q6rlcknptmqhf4w20928tpz6px4y70960gyupd029c7vx7kdjwt0qcressz"
 
+# Regtest timelocked addresses derived from the same mnemonic.
+# Regtest uses coin_type=1 (same as testnet), so keys and redeemscripts are
+# identical to testnet — only the bech32 HRP differs (bcrt vs tb).
+regtest_network = "regtest"
+
+# First regtest timelocked address = m/84'/1'/0'/2/0
+regtest_first_derived_private_key = testnet_first_derived_private_key
+regtest_first_derived_public_key = testnet_first_derived_public_key
+regtest_first_redeemscript = testnet_first_redeemscript
+regtest_first_script_pubkey = testnet_first_script_pubkey
+regtest_first_address = (
+    "bcrt1q7war3lusq3ez633rzzfkp75unfcgrqqcu80sgp0ellhrdvkzxh5swspygk"
+)
+
+# Second regtest timelocked address = m/84'/1'/0'/2/1
+regtest_second_derived_private_key = testnet_second_derived_private_key
+regtest_second_derived_public_key = testnet_second_derived_public_key
+regtest_second_redeemscript = testnet_second_redeemscript
+regtest_second_script_pubkey = testnet_second_script_pubkey
+regtest_second_address = (
+    "bcrt1qrl9wxkukx9u79rlm35nn78ph78ksx4fu5sp2v7xdheqt63n0ta4svz4jfu"
+)
+
+# Regtest timelocked address after the year 2038 = m/84'/1'/0'/2/240
+regtest_third_derived_private_key = testnet_third_derived_private_key
+regtest_third_derived_public_key = testnet_third_derived_public_key
+regtest_third_redeemscript = testnet_third_redeemscript
+regtest_third_script_pubkey = testnet_third_script_pubkey
+regtest_third_address = (
+    "bcrt1qnkuzv3jckcxd9xdnvse36x2m6ylcg4aqgam2gd4tt689k44ft6eqensq2v"
+)
+
+# Last regtest timelocked address = m/84'/1'/0'/2/959
+regtest_last_derived_private_key = testnet_last_derived_private_key
+regtest_last_derived_public_key = testnet_last_derived_public_key
+regtest_last_redeemscript = testnet_last_redeemscript
+regtest_last_script_pubkey = testnet_last_script_pubkey
+regtest_last_address = (
+    "bcrt1q6rlcknptmqhf4w20928tpz6px4y70960gyupd029c7vx7kdjwt0q46nk9c"
+)
+
 # Test certificate and endpoint signing using the first
 # timelocked address = m/84'/0'/0'/2/0 (see above)
 # first_bond_private_key = "L2tQBEdhC48YLeEWNg3e4msk94iKfyVa9hdfzRwUERabZ53TfH3d"
