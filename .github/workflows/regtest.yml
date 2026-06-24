@@ -1,0 +1,28 @@
+name: regtest
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+jobs:
+  regtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start regtest
+        run: bash docker/regtest/start-regtest.sh
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --locked --all-extras --dev
+      - name: Run regtest tests
+        env:
+          ELECTRS: http://localhost:3002
+        run: uv run pytest tests/regtest/ -v

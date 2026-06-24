@@ -1,0 +1,61 @@
+volumes:
+  bitcoin-data:
+
+services:
+  bitcoind:
+    hostname: bitcoind
+    image: boltz/bitcoin-core:25.0
+    command:
+      - -regtest
+      - -fallbackfee=0.00000253
+      - -txindex
+      - -rpcallowip=0.0.0.0/0
+      - -rpcbind=0.0.0.0
+      - -addresstype=bech32
+      - -changetype=bech32
+    volumes:
+      - bitcoin-data:/root/.bitcoin
+    ports:
+      - 18443:18443
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bitcoin-cli",
+          "--rpccookiefile=/root/.bitcoin/regtest/.cookie",
+          "-regtest",
+          "getblockchaininfo",
+        ]
+      interval: 1s
+      timeout: 1s
+      retries: 30
+      start_period: 5s
+
+  electrs:
+    hostname: electrs
+    image: boltz/electrs:latest
+    entrypoint: ["electrs-bitcoin"]
+    command:
+      - --electrum-rpc-addr
+      - electrs:19001
+      - --http-addr
+      - electrs:3002
+      - --daemon-rpc-addr
+      - bitcoind:18443
+      - --network
+      - regtest
+      - --jsonrpc-import
+    depends_on:
+      bitcoind:
+        condition: service_healthy
+    ports:
+      - 19001:19001
+      - 3002:3002
+    volumes:
+      - bitcoin-data:/root/.bitcoin
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://electrs:3002/blocks/tip/height"]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+      start_period: 5s
