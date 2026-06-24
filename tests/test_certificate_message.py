@@ -1,5 +1,5 @@
 from base64 import b64encode
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import test_vectors as data
 
@@ -27,7 +27,7 @@ class TestCertificateMessage:
 
     def test_sign_certificate_message(self):
         hdkey = hdkey_from_mnemonic(data.mnemonic, data.network)
-        lock_date = datetime(2020, 1, 1, tzinfo=timezone.utc)
+        lock_date = datetime(2020, 1, 1, tzinfo=UTC)
         lock_path = lockdate_to_derivation_path(lock_date, data.network)
         redeem_child = hdkey_derive(hdkey, lock_path)
         redeem_pub_key = hdkey_to_pubkey(redeem_child)

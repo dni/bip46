@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .consts import DEFAULT_NETWORK, NETWORKS
 from .exceptions import Bip46IndexError, Bip46TimeError
@@ -11,7 +11,7 @@ def index_to_lockdate(index: int) -> datetime:
     year = 2020 + index // 12
     month = 1 + index % 12
     day = 1
-    return datetime(year, month, day, tzinfo=timezone.utc)
+    return datetime(year, month, day, tzinfo=UTC)
 
 
 def lockdate_to_index(lock_date: datetime) -> int:
