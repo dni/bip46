@@ -46,7 +46,7 @@ def _wait_for_utxo(address: str, retries: int = 10, delay: float = 2.0) -> list:
     for _ in range(retries):
         utxos = _get(f"/address/{address}/utxo")
         if utxos:
-            return utxos
+            return list(utxos)
         time.sleep(delay)
     raise TimeoutError(f"no UTXO appeared at {address} after {retries * delay}s")
 
